@@ -1,0 +1,13 @@
+# IDE konfiguracija
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+
+# Baze podataka
+*.db
+*.sqlite3

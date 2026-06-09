@@ -1,0 +1,10 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+.venv/lib/python3.14/site-packages/pip/_internal/operations/build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv

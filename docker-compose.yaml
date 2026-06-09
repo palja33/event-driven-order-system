@@ -1,0 +1,64 @@
+services:
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka
+    ports:
+      - "9092:9092"
+      - "29092:29092"  # Port za eksterne alate (npr. Offset Explorer, Kafdrop) sa tvog PC-ja
+    environment:
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      
+      # Definisanje protokola za eksternu, internu i kontroler komunikaciju
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      
+      # Interfejsi na kojima Kafka sluša unutar svog kontejnera
+      - KAFKA_LISTENERS=INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      
+      # Adrese koje Kafka šalje klijentima (rešava problem Connection Refused / Timeout)
+      - KAFKA_ADVERTISED_LISTENERS=INTERNAL://kafka:9092,EXTERNAL://localhost:29092
+      
+      # Protokol za komunikaciju među brokerima
+      - KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL
+      
+      # KRaft konfiguracija za kontrolera (menja stari Zookeeper)
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093
+      
+      # Podešavanja za lakši lokalni razvoj (1 replika i auto-kreiranje topika)
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
+    healthcheck:
+      # Netcat proverava da li je interni port 9092 otvoren i spreman
+      test: ["CMD-SHELL", "nc -z localhost 9092 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  
+  order-service:
+    build: 
+      context: ./services/order-service
+    container_name: order-service
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:////app/data/orders.db
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  inventory-service:
+    build:
+      context: ./services/inventory-service
+    container_name: inventory-service
+    ports:
+      - "8001:8001"  # Mapiran na port 8001 na tvom računaru
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:////app/data/inventory.db
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      # Ovde možeš dodati i ostale varijable specifične za inventory ako ih imaš:
+      # - KAFKA_INVENTORY_TOPIC=inventory-topic
+    depends_on:
+      kafka:
+        condition: service_healthy

@@ -1,0 +1,32 @@
+# IDE i editori
+.idea/
+.vscode/
+*.swp
+
+# Python i virtualna okruženja
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+dist/
+build/
+*.egg-info/
+
+# Baze podataka i podaci
+*.db
+*.sqlite
+*.sqlite3
+*.log
+data/
+
+# Okruženje i tajne (Ovo je NAJBITNIJE)
+.env
+.env.local
+.env.*.local
+secrets.json
+
+# OS sistemski fajlovi
+.DS_Store
+Thumbs.db
